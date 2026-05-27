@@ -1,0 +1,237 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --grey:#AAAAAA;
+  --border:1px solid #AAAAAA;
+  --bg:#000;
+  --white:#fff;
+  --c0:#007BFF;
+  --c1:#8A2BE2;
+  --c2:#FF4500;
+  --c3:#32CD32;
+  --c4:#DC143C;
+}
+body{background:var(--bg);color:var(--white);font-family:'Inter',Helvetica,sans-serif;min-height:100vh}
+.hdr{border-bottom:var(--border);display:grid;grid-template-columns:1fr auto}
+.hdr-left{padding:3rem 2.5rem 2.5rem;border-right:var(--border);display:flex;flex-direction:column;justify-content:space-between}
+.hdr-left-top{}
+.hdr-left-bottom{display:flex;justify-content:flex-end;padding-top:1.5rem}
+.builder-link{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:.8px;text-transform:uppercase;text-decoration:none;border-bottom:1px solid #444;padding-bottom:2px;transition:color .15s,border-color .15s}
+.builder-link:hover{color:var(--white);border-color:var(--white)}
+.hdr-right{padding:2rem 2.5rem;display:flex;flex-direction:column;justify-content:flex-end;gap:1rem;min-width:200px}
+.title{font-size:62px;font-weight:900;letter-spacing:-3px;line-height:.95;color:var(--white);text-transform:uppercase}
+.subtitle{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:13px;color:var(--grey);line-height:1.7;margin-top:1rem;max-width:520px}
+.meta-tag{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:1px;text-transform:uppercase}
+.meta-val{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;color:var(--white);letter-spacing:.5px;text-transform:uppercase}
+.meta-row{display:flex;flex-direction:column;gap:3px;border-bottom:var(--border);padding-bottom:1rem}
+.meta-row:last-child{border-bottom:none;padding-bottom:0}
+.nav{border-bottom:var(--border);display:flex}
+.tab-btn{flex:1;background:transparent;border:none;border-right:var(--border);padding:16px 20px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--grey);cursor:pointer;transition:color .15s;text-align:left;display:flex;flex-direction:column;gap:5px}
+.tab-btn:last-child{border-right:none}
+.tab-btn:hover .tab-name{color:var(--white)}
+.tab-num{font-size:10px;font-weight:300;color:var(--grey);letter-spacing:.5px}
+.tab-name{color:var(--grey);transition:color .15s}
+.tab-btn.active.c0 .tab-name{color:var(--c0)}
+.tab-btn.active.c1 .tab-name{color:var(--c1)}
+.tab-btn.active.c2 .tab-name{color:var(--c2)}
+.tab-btn.active.c3 .tab-name{color:var(--c3)}
+.tab-btn.active.c4 .tab-name{color:var(--c4)}
+.search-row{border-bottom:var(--border);display:grid;grid-template-columns:auto 1fr}
+.search-lbl{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:1.2px;text-transform:uppercase;padding:0 2rem;display:flex;align-items:center;border-right:var(--border)}
+.search-input{background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:14px;color:var(--white);padding:15px 2.5rem;letter-spacing:.2px;width:100%}
+.search-input::placeholder{color:#555}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.card{border-bottom:var(--border);display:grid;grid-template-columns:56px 1fr}
+.card-aside{border-right:var(--border);display:flex;align-items:flex-start;justify-content:center;padding-top:2.5rem}
+.card-num-vert{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10px;color:var(--grey);letter-spacing:1px;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);text-transform:uppercase}
+.card-body{padding:2.5rem}
+.card-cat{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10.5px;color:var(--grey);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:.5rem}
+.card-title{font-size:26px;font-weight:700;letter-spacing:-.6px;color:var(--white);margin-bottom:.5rem;line-height:1.15}
+.card-desc{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:12.5px;color:var(--grey);margin-bottom:2rem;line-height:1.8;max-width:600px}
+.inputs-grid{display:grid;grid-template-columns:1fr 1fr;border:var(--border);margin-bottom:1.5rem}
+.inputs-grid.single{grid-template-columns:1fr}
+.input-cell:first-child:not(:last-child){border-right:var(--border)}
+.input-lbl{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--grey);padding:12px 16px 0;display:block}
+.txt-input{width:100%;background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:14.5px;color:var(--white);padding:6px 16px 14px;letter-spacing:.1px}
+.txt-input::placeholder{color:#3a3a3a}
+.out-lbl{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--grey);margin-bottom:8px}
+.out-wrap{border:var(--border);margin-bottom:1.25rem}
+.out-box{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:12px;color:var(--grey);padding:16px 18px;line-height:1.9;white-space:pre-wrap;word-break:break-word;min-height:100px;border-bottom:var(--border)}
+.copy-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.copy-hint{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:.8px;text-transform:uppercase}
+.copy-btn{background:transparent;border:var(--border);cursor:pointer;padding:10px 20px;display:flex;align-items:center;gap:10px;transition:all .2s;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.copy-btn:hover{opacity:.75}
+.copy-btn i{font-size:16px}
+.copy-btn.ok{opacity:.5}
+.copy-btn.cc0{color:var(--c0);border-color:var(--c0)}
+.copy-btn.cc1{color:var(--c1);border-color:var(--c1)}
+.copy-btn.cc2{color:var(--c2);border-color:var(--c2)}
+.copy-btn.cc3{color:var(--c3);border-color:var(--c3)}
+.copy-btn.cc4{color:var(--c4);border-color:var(--c4)}
+.sr-wrap{display:none}
+.sr-wrap.on{display:block}
+.sr-count{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:1px;text-transform:uppercase;padding:14px 2.5rem;border-bottom:var(--border)}
+.no-res{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:14px;color:var(--grey);padding:4rem 2.5rem}
+</style>
+
+<div>
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-left-top">
+      <div class="title">The Claude<br>Humanizer</div>
+      <div class="subtitle">Transform generic AI text into high-converting,<br>human-sounding copy. Engineered with XML structural logic.</div>
+    </div>
+    <div class="hdr-left-bottom">
+      <a class="builder-link" href="https://chris030.gumroad.com/?_gl=1*1o8ehx0*_ga*NzIyOTYxNjY4LjE3Nzc5NjQ2NDU.*_ga_6LJN6D94N6*czE3Nzk4NjUwMzckbzE4JGcxJHQxNzc5ODY1MDM4JGo1OSRsMCRoMA.." target="_blank" rel="noopener">Built by The Digital Shortcut ↗</a>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="meta-row"><span class="meta-tag">Total Prompts</span><span class="meta-val">25</span></div>
+    <div class="meta-row"><span class="meta-tag">Categories</span><span class="meta-val">05</span></div>
+    <div class="meta-row"><span class="meta-tag">Format</span><span class="meta-val">XML Structured</span></div>
+    <div class="meta-row"><span class="meta-tag">Version</span><span class="meta-val">1.0</span></div>
+  </div>
+</header>
+
+<nav class="nav" role="tablist">
+  <button class="tab-btn active c0" onclick="switchTab(0)"><span class="tab-num">01 —</span><span class="tab-name">Copywriting</span></button>
+  <button class="tab-btn c1" onclick="switchTab(1)"><span class="tab-num">02 —</span><span class="tab-name">Brand</span></button>
+  <button class="tab-btn c2" onclick="switchTab(2)"><span class="tab-num">03 —</span><span class="tab-name">Outreach</span></button>
+  <button class="tab-btn c3" onclick="switchTab(3)"><span class="tab-num">04 —</span><span class="tab-name">Products</span></button>
+  <button class="tab-btn c4" onclick="switchTab(4)"><span class="tab-num">05 —</span><span class="tab-name">Workflow</span></button>
+</nav>
+
+<div class="search-row">
+  <span class="search-lbl">Search</span>
+  <input class="search-input" type="text" id="srch" placeholder="Filter all 25 prompts..." oninput="doSearch()" aria-label="Search prompts">
+</div>
+
+<div class="sr-wrap" id="srw"><div class="sr-count" id="src"></div><div id="srk"></div></div>
+<div id="tw">
+  <div class="tab-panel active" id="tp0"></div>
+  <div class="tab-panel" id="tp1"></div>
+  <div class="tab-panel" id="tp2"></div>
+  <div class="tab-panel" id="tp3"></div>
+  <div class="tab-panel" id="tp4"></div>
+</div>
+</div>
+
+<script>
+const TABS=[
+  {name:"Copywriting",cards:[
+    {title:"The Persona-Driven Blog Post",desc:"Creates an authentic blog post with a real voice – conversational style with a story hook, no generic AI filler.",inputs:[{id:"topic",label:"Topic"},{id:"audience",label:"Target Audience"}],tpl:(v)=>`<system_role>Act as an expert copywriter with a conversational, human tone.</system_role>\nWrite a blog post about ${v.topic||"[Topic]"} for ${v.audience||"[Target Audience]"}.\nUse short sentences. Tell a brief story to start. No introductory fluff.\n<cliches_to_avoid>Do not use words like leverage, delve, elevate, or testament.</cliches_to_avoid>`},
+    {title:"The High-Conversion Landing Page Headline",desc:"Generates a razor-sharp headline and subheadline – extreme clarity over cleverness, max 8 words.",inputs:[{id:"product",label:"Product Name"},{id:"benefit",label:"Main Benefit"}],tpl:(v)=>`<system_role>Act as a premium conversion copywriter.</system_role>\nCreate a headline and subheadline for ${v.product||"[Product Name]"} focusing on ${v.benefit||"[Main Benefit]"}.\nHeadline: max 8 words. Subheadline: max 2 sentences. Focus on extreme clarity over cleverness.`},
+    {title:"The Story-Driven Newsletter Intro",desc:"Writes a newsletter opener that starts mid-action, connecting a personal experience to a transferable lesson.",inputs:[{id:"exp",label:"Recent Experience"},{id:"lesson",label:"Core Lesson"}],tpl:(v)=>`<system_role>Act as an engaging newsletter editor.</system_role>\nWrite an email introduction using this experience: ${v.exp||"[Recent Experience]"}. Connect it to this lesson: ${v.lesson||"[Core Lesson]"}.\nStart mid-action. Keep paragraphs under 3 sentences.`},
+    {title:"The Clean Feature-To-Benefit Bullet Points",desc:"Turns technical product features into emotional benefit bullets addressing real frustrations and driving purchase intent.",inputs:[{id:"feature",label:"Product Feature"},{id:"frustration",label:"User Frustration"}],tpl:(v)=>`<system_role>Act as a direct-response copywriter.</system_role>\nTurn this feature: ${v.feature||"[Product Feature]"} into an emotional benefit that solves this frustration: ${v.frustration||"[User Frustration]"}.\nWrite 3 distinct bullet points. Use active verbs.`},
+    {title:"The Frictionless Call-To-Action",desc:"Crafts a short, pressure-free CTA section – zero sales jargon, naturally guiding users to the desired action.",inputs:[{id:"offer",label:"Offer"},{id:"action",label:"Desired Action"}],tpl:(v)=>`<system_role>Act as a conversion optimization specialist.</system_role>\nWrite a call-to-action section for ${v.offer||"[Offer]"} prompting the user to ${v.action||"[Desired Action]"}.\nKeep it ultra-short. Remove any pushy sales jargon.`}
+  ]},
+  {name:"Brand",cards:[
+    {title:"The Ideal Customer Avatar",desc:"Defines a precise customer profile with deep psychographics – daily frustrations and secret desires for laser-targeted messaging.",inputs:[{id:"product",label:"Product / Service"},{id:"niche",label:"Market Niche"}],tpl:(v)=>`<system_role>Act as a strategic brand consultant.</system_role>\nDefine the primary ideal customer avatar for ${v.product||"[Product/Service]"} operating in ${v.niche||"[Market Niche]"}.\nIdentify their biggest daily frustration and their secret desire. Use bullet points.`},
+    {title:"The Unique Value Proposition",desc:"Develops 3 sharply differentiated positioning angles that explicitly exploit competitor weaknesses.",inputs:[{id:"category",label:"Your Category"},{id:"weakness",label:"Competitor Weakness"}],tpl:(v)=>`<system_role>Act as a positioning strategist.</system_role>\nDevelop a UVP for a business in ${v.category||"[Your Category]"} that explicitly wins against ${v.weakness||"[Competitor Weakness]"}.\nProvide 3 alternative angles. Keep them punchy and distinct.`},
+    {title:"The Tone of Voice Blueprint",desc:"Builds a complete brand style guide with concrete do/don't examples – immediately usable for any writer or ghostwriter.",inputs:[{id:"adjectives",label:"3 Brand Adjectives"},{id:"industry",label:"Industry Style"}],tpl:(v)=>`<system_role>Act as a brand identity designer.</system_role>\nCreate a style guide based on these adjectives: ${v.adjectives||"[3 Brand Adjectives]"} tailored for the ${v.industry||"[Industry Style]"} space.\nProvide 3 "Write like this" and 3 "Do not write like this" examples.`},
+    {title:"The Core Brand Narrative",desc:"Writes a 3-paragraph brand story based on founder motivation – inspiring, grounded, free of generic startup speak.",inputs:[{id:"motivation",label:"Founder Motivation"},{id:"problem",label:"The Big Problem Solved"}],tpl:(v)=>`<system_role>Act as a corporate storyteller.</system_role>\nWrite a 3-paragraph brand bio based on ${v.motivation||"[Founder Motivation]"} and how it solves ${v.problem||"[The Big Problem Solved]"}.\nMake it inspiring but grounded. Avoid generic startup corporate speech.`},
+    {title:"The Niche Creator Matrix",desc:"Breaks down a broad skillset into 3 hyper-specific, profitable sub-niches – ideal for sharpening your own positioning.",inputs:[{id:"skillset",label:"Broad Skillset"},{id:"industry",label:"Specific Industry"}],tpl:(v)=>`<system_role>Act as a business architect.</system_role>\nTake this skillset: ${v.skillset||"[Broad Skillset]"} and carve out 3 hyper-specific sub-niches within ${v.industry||"[Specific Industry]"}.\nFor each sub-niche, state why it is profitable and underserved.`}
+  ]},
+  {name:"Outreach",cards:[
+    {title:"The Permission-First Cold Email",desc:"Writes a cold email that asks for permission before pitching – builds trust and opens the door for the actual offer.",inputs:[{id:"name",label:"Prospect Name"},{id:"asset",label:"High-Value Asset"}],tpl:(v)=>`<system_role>Act as a respectful business development executive.</system_role>\nWrite a cold outreach email to ${v.name||"[Prospect Name]"} asking permission to share a ${v.asset||"[High-Value Asset]"}.\nMax 4 sentences. Do not pitch your service yet. Just offer the asset. Zero fluff.`},
+    {title:"The Contextual Partnership Request",desc:"Crafts a collaboration request proving you researched the prospect's work – peer-to-peer tone, no cold pitch feel.",inputs:[{id:"project",label:"Prospect's Recent Project"},{id:"synergy",label:"Synergy Idea"}],tpl:(v)=>`<system_role>Act as a strategic partnership manager.</system_role>\nReach out to a professional regarding ${v.project||"[Prospect's Recent Project]"} and suggest a collaboration on ${v.synergy||"[Synergy Idea]"}.\nProve you actually researched their project in the first sentence. Tone: peer-to-peer.`},
+    {title:"The Value-First Inefficiency Fix",desc:"Drafts a message naming a concrete problem and immediately delivering a free solution – positions you as a helpful expert.",inputs:[{id:"problem",label:"Observed Problem"},{id:"solution",label:"Free Actionable Solution"}],tpl:(v)=>`<system_role>Act as a helpful technical consultant.</system_role>\nDraft a message pointing out ${v.problem||"[Observed Problem]"} and explain this ${v.solution||"[Free Actionable Solution]"}.\nDo not be condescending. Position yourself as a supportive expert giving a free tip.`},
+    {title:"The Low-Friction Follow-Up",desc:"A follow-up under 50 words that brings new value instead of just checking in – relevant, not pushy.",inputs:[{id:"topic",label:"Previous Topic"},{id:"resource",label:"New Resource Angle"}],tpl:(v)=>`<system_role>Act as a polite account manager.</system_role>\nFollow up on a previous conversation about ${v.topic||"[Previous Topic]"} by introducing this fresh resource: ${v.resource||"[New Resource Angle]"}.\nDo not say "just checking in". Keep the entire email under 50 words.`},
+    {title:"The Podcast / Interview Pitch",desc:"Pitches a guest slot with a specific angle that directly serves the show's audience – brief and compelling.",inputs:[{id:"show",label:"Show Name"},{id:"angle",label:"Unique Topic Angle"}],tpl:(v)=>`<system_role>Act as a talent PR specialist.</system_role>\nPitch a guest slot for ${v.show||"[Show Name]"} focusing on this specific angle: ${v.angle||"[Unique Topic Angle]"}.\nExplain exactly why this topic benefits their current listeners. Keep it brief.`}
+  ]},
+  {name:"Products",cards:[
+    {title:"The Info-Product Outline Creator",desc:"Creates a 4-module skeleton for digital products focused entirely on actionable steps – no grey theory, only concrete progress.",inputs:[{id:"topic",label:"Product Topic"},{id:"goal",label:"Target Student Goal"}],tpl:(v)=>`<system_role>Act as an expert instructional designer.</system_role>\nCreate a 4-part module skeleton for a digital product about ${v.topic||"[Product Topic]"} that achieves ${v.goal||"[Target Student Goal]"}.\nFocus on actionable steps per module. Eliminate all purely theoretical lessons.`},
+    {title:"The High-Converting Lead Magnet Idea",desc:"Generates 3 lead magnet concepts solving a small problem instantly and naturally upselling to the paid product.",inputs:[{id:"product",label:"Core Paid Product"},{id:"smallproblem",label:"Immediate Small Problem"}],tpl:(v)=>`<system_role>Act as a growth marketer.</system_role>\nBrainstorm 3 lead magnet concepts that solve ${v.smallproblem||"[Immediate Small Problem]"} and naturally upsell to ${v.product||"[Core Paid Product]"}.\nEnsure the lead magnet can be consumed in under 10 minutes.`},
+    {title:"The Launch Email Sequence Architect",desc:"Structures a 3-email launch sequence with a defined psychological trigger per email – awareness to deadline urgency.",inputs:[{id:"pname",label:"Product Name"},{id:"deadline",label:"Pre-Order Deadline"}],tpl:(v)=>`<system_role>Act as a direct-response email launch strategist.</system_role>\nStructure a 3-part email sequence for ${v.pname||"[Product Name]"} building urgency towards the ${v.deadline||"[Pre-Order Deadline]"}.\nOutline the core psychological trigger for Email 1, Email 2, and Email 3.`},
+    {title:"The Gumroad Product Description Template",desc:"Writes a minimalist Gumroad product page with bold headers, short paragraphs, and clear bullet points that convert immediately.",inputs:[{id:"content",label:"Product Content"},{id:"transform",label:"Transformation Promised"}],tpl:(v)=>`<system_role>Act as an e-commerce conversion copywriter.</system_role>\nWrite a minimalist Gumroad landing page description for a product containing ${v.content||"[Product Content]"} that delivers ${v.transform||"[Transformation Promised]"}.\nUse bold headers, short paragraphs, and clear bullet points for features.`},
+    {title:"The Beta-Tester Invite Script",desc:"Crafts a beta tester invitation that feels exclusive and limited – sparks curiosity and lowers the barrier to participation.",inputs:[{id:"prototype",label:"Product Prototype"},{id:"tester",label:"Ideal Tester Profile"}],tpl:(v)=>`<system_role>Act as a community manager.</system_role>\nWrite an invitation message asking people matching the profile ${v.tester||"[Ideal Tester Profile]"} to test ${v.prototype||"[Product Prototype]"} for free in exchange for feedback.\nMake it feel exclusive and limited to a tiny group.`}
+  ]},
+  {name:"Workflow",cards:[
+    {title:"The Automation Logic Builder",desc:"Designs an IF/THEN logic flow connecting manual triggers to automated outcomes – with Make or Zapier suggestions.",inputs:[{id:"trigger",label:"Manual Trigger"},{id:"outcome",label:"Desired Automated Outcome"}],tpl:(v)=>`<system_role>Act as a systems automation architect.</system_role>\nDesign a step-by-step logic workflow that connects ${v.trigger||"[Manual Trigger]"} to ${v.outcome||"[Desired Automated Outcome]"}.\nFormat the output as a clear IF/THEN sequence. Suggest tools like Make or Zapier.`},
+    {title:"The Notion Database Architect",desc:"Designs the optimal Notion database structure with recommended properties and view filters – tailored to any project type.",inputs:[{id:"ptype",label:"Project Type"},{id:"data",label:"Key Data Points to Track"}],tpl:(v)=>`<system_role>Act as a workspace productivity specialist.</system_role>\nDesign the optimal database structure for managing a ${v.ptype||"[Project Type]"} tracking ${v.data||"[Key Data Points to Track]"}.\nList the recommended properties (e.g., Select, Date, Relation) and view filters.`},
+    {title:"The Weekly Review Framework",desc:"Creates a 5-step review system that aligns daily actions with business goals and brutally eliminates distractions.",inputs:[{id:"goals",label:"Business Goals"},{id:"traps",label:"Current Traps / Distractions"}],tpl:(v)=>`<system_role>Act as an executive performance coach.</system_role>\nCreate a 5-step weekly review prompt system that aligns daily actions with ${v.goals||"[Business Goals]"} and cuts out ${v.traps||"[Current Traps/Distractions]"}.\nKeep the reflection questions brutal, objective, and fast to answer.`},
+    {title:"The SOP Skeleton Builder",desc:"Writes a clean, hierarchically structured SOP template for recurring tasks – with checkboxes for quality verification.",inputs:[{id:"task",label:"Repetitive Task"},{id:"software",label:"Software Used"}],tpl:(v)=>`<system_role>Act as an operations manager.</system_role>\nWrite a clean, step-by-step SOP template for executing ${v.task||"[Repetitive Task]"} using ${v.software||"[Software Used]"}.\nUse a clear hierarchy. Include checkboxes for verification steps.`},
+    {title:"The Project Deconstruction Engine",desc:"Breaks a massive goal into 4 manageable micro-milestones with a clear timeframe – maximum focus on immediate momentum.",inputs:[{id:"goal",label:"Massive Goal"},{id:"time",label:"Timeframe"}],tpl:(v)=>`<system_role>Act as an agile project manager.</system_role>\nDeconstruct this large goal: ${v.goal||"[Massive Goal]"} into 4 manageable micro-milestones to be completed over ${v.time||"[Timeframe]"}.\nFocus entirely on immediate momentum and reduce complexity.`}
+  ]}
+];
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function buildCard(card,ti,ci,pfx){
+  const cid=`${pfx}${ti}_${ci}`;
+  const isSingle=card.inputs.length===1;
+  let ig=`<div class="inputs-grid${isSingle?' single':''}">`;
+  card.inputs.forEach(inp=>{
+    ig+=`<div class="input-cell"><span class="input-lbl">${inp.label}</span><input class="txt-input" id="${cid}_${inp.id}" type="text" placeholder="— enter ${inp.label.toLowerCase()}" oninput="upd('${cid}',${ti},${ci})"></div>`;
+  });
+  ig+=`</div>`;
+  return `<div class="card">
+  <div class="card-aside"><span class="card-num-vert">${String(ci+1).padStart(2,'0')}</span></div>
+  <div class="card-body">
+    <div class="card-cat">${TABS[ti].name}</div>
+    <div class="card-title">${card.title}</div>
+    <div class="card-desc">${card.desc}</div>
+    ${ig}
+    <div class="out-lbl">Generated XML Prompt</div>
+    <div class="out-wrap">
+      <div class="out-box" id="${cid}_out">${esc(card.tpl({}))}</div>
+      <div class="copy-bar">
+        <span class="copy-hint">Click to copy the full prompt →</span>
+        <button class="copy-btn cc${ti}" id="${cid}_btn" onclick="cp('${cid}',${ti},${ci})" aria-label="Copy prompt">
+          <i class="ti ti-copy" aria-hidden="true"></i>
+          <span id="${cid}_lbl">Copy Prompt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function upd(cid,ti,ci){
+  const card=TABS[ti].cards[ci];
+  const v={};
+  card.inputs.forEach(inp=>{const el=document.getElementById(`${cid}_${inp.id}`);v[inp.id]=el?el.value.trim():'';});
+  document.getElementById(`${cid}_out`).textContent=card.tpl(v);
+}
+
+function cp(cid,ti,ci){
+  const text=document.getElementById(`${cid}_out`).textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById(`${cid}_btn`);
+    const lbl=document.getElementById(`${cid}_lbl`);
+    btn.classList.add('ok');
+    btn.querySelector('i').className='ti ti-check';
+    lbl.textContent='Copied!';
+    setTimeout(()=>{btn.classList.remove('ok');btn.querySelector('i').className='ti ti-copy';lbl.textContent='Copy Prompt';},2000);
+  });
+}
+
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+function doSearch(){
+  const q=document.getElementById('srch').value.trim().toLowerCase();
+  const srw=document.getElementById('srw'),tw=document.getElementById('tw'),srk=document.getElementById('srk'),src=document.getElementById('src');
+  if(!q){srw.classList.remove('on');tw.style.display='';return;}
+  tw.style.display='none';srw.classList.add('on');
+  let html='',count=0;
+  TABS.forEach((tab,ti)=>{
+    tab.cards.forEach((card,ci)=>{
+      if((card.title+' '+card.desc+' '+tab.name+' '+card.inputs.map(i=>i.label).join(' ')).toLowerCase().includes(q)){
+        html+=buildCard(card,ti,ci,'s'+count);count++;
+      }
+    });
+  });
+  src.textContent=`${count} Result${count!==1?'s':''} — "${q.toUpperCase()}"`;
+  srk.innerHTML=count?html:`<div class="no-res">No prompts found for "${q}"</div>`;
+}
+
+TABS.forEach((tab,ti)=>{
+  document.getElementById(`tp${ti}`).innerHTML=tab.cards.map((c,ci)=>buildCard(c,ti,ci,'m')).join('');
+});
+</script>
