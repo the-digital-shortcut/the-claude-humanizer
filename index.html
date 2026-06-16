@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Claude Humanizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --grey:#AAAAAA;
+  --border:1px solid #AAAAAA;
+  --bg:#000;
+  --white:#fff;
+  --c0:#007BFF;
+  --c1:#8A2BE2;
+  --c2:#FF4500;
+  --c3:#32CD32;
+  --c4:#DC143C;
+}
+body{background:var(--bg);color:var(--white);font-family:'Inter',Helvetica,sans-serif;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{border-bottom:var(--border);display:grid;grid-template-columns:1fr auto}
+.hdr-left{padding:3rem 2.5rem 2.5rem;border-right:var(--border);display:flex;flex-direction:column;justify-content:space-between}
+.hdr-left-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:1.5rem;gap:1rem;flex-wrap:wrap}
+.builder-link{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:.8px;text-transform:uppercase;text-decoration:none;border-bottom:1px solid #444;padding-bottom:2px;transition:color .15s,border-color .15s;white-space:nowrap}
+.builder-link:hover{color:var(--white);border-color:var(--white)}
+.hdr-right{padding:2rem 2.5rem;display:flex;flex-direction:column;justify-content:flex-end;gap:1rem;min-width:200px}
+.title{font-size:62px;font-weight:900;letter-spacing:-3px;line-height:.95;color:var(--white);text-transform:uppercase}
+.subtitle{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:13px;color:var(--grey);line-height:1.7;margin-top:1rem;max-width:520px}
+.meta-tag{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:1px;text-transform:uppercase}
+.meta-val{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;color:var(--white);letter-spacing:.5px;text-transform:uppercase}
+.meta-row{display:flex;flex-direction:column;gap:3px;border-bottom:var(--border);padding-bottom:1rem}
+.meta-row:last-child{border-bottom:none;padding-bottom:0}
+
+/* ── GLOBAL CONTEXT ── */
+.global-box{border-bottom:var(--border);padding:2.5rem;background:#050505}
+.global-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.global-lbl{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;color:var(--c0);letter-spacing:1px;text-transform:uppercase}
+
+/* ── AI TOOL TOGGLES ── */
+.ai-toggles{display:flex;gap:2px;align-items:center}
+.ai-toggle{background:transparent;border:none;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--grey);padding:4px 6px;transition:color .12s;white-space:nowrap;line-height:1}
+.ai-toggle:hover{color:var(--white)}
+.ai-toggle.active-claude{color:var(--c0);font-weight:600}
+.ai-toggle.active-chatgpt{color:#10A37F;font-weight:600}
+.ai-toggle.active-gemini{color:#886FE8;font-weight:600}
+
+/* ── NAV ── */
+.nav{border-bottom:var(--border);display:flex}
+.tab-btn{flex:1;background:transparent;border:none;border-right:var(--border);padding:16px 20px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--grey);cursor:pointer;transition:color .15s;text-align:left;display:flex;flex-direction:column;gap:5px}
+.tab-btn:last-child{border-right:none}
+.tab-btn:hover .tab-name{color:var(--white)}
+.tab-num{font-size:10px;font-weight:300;color:var(--grey);letter-spacing:.5px}
+.tab-name{color:var(--grey);transition:color .15s}
+.tab-btn.active.c0 .tab-name{color:var(--c0)}
+.tab-btn.active.c1 .tab-name{color:var(--c1)}
+.tab-btn.active.c2 .tab-name{color:var(--c2)}
+.tab-btn.active.c3 .tab-name{color:var(--c3)}
+.tab-btn.active.c4 .tab-name{color:var(--c4)}
+
+/* ── SEARCH ── */
+.search-row{border-bottom:var(--border);display:grid;grid-template-columns:auto 1fr}
+.search-lbl{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:1.2px;text-transform:uppercase;padding:0 2rem;display:flex;align-items:center;border-right:var(--border)}
+.search-input{background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:14px;color:var(--white);padding:15px 2.5rem;letter-spacing:.2px;width:100%}
+.search-input::placeholder{color:#555}
+
+/* ── PANELS ── */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── CARD ── */
+.card{border-bottom:var(--border);display:grid;grid-template-columns:56px 1fr}
+.card-aside{border-right:var(--border);display:flex;align-items:flex-start;justify-content:center;padding-top:2.5rem}
+.card-num-vert{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10px;color:var(--grey);letter-spacing:1px;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);text-transform:uppercase}
+.card-body{padding:2.5rem}
+.card-cat{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10.5px;color:var(--grey);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:.5rem}
+.card-title{font-size:26px;font-weight:700;letter-spacing:-.6px;color:var(--white);margin-bottom:.5rem;line-height:1.15}
+.card-desc{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:12.5px;color:var(--grey);margin-bottom:2rem;line-height:1.8;max-width:600px}
+
+/* ── INPUTS ── */
+.inputs-grid{display:grid;grid-template-columns:1fr 1fr;border:var(--border);margin-bottom:1.5rem}
+.inputs-grid.single{grid-template-columns:1fr}
+.inputs-grid.triple{grid-template-columns:1fr 1fr 1fr}
+.inputs-grid.global-grid{grid-template-columns:1fr 1fr 1fr;border:var(--border)}
+.input-cell{border-right:var(--border);border-bottom:var(--border)}
+.input-cell:last-child{border-right:none}
+.inputs-grid .input-cell:nth-last-child(-n+2){border-bottom:none}
+.inputs-grid.single .input-cell{border-bottom:none;border-right:none}
+.inputs-grid.triple .input-cell:nth-last-child(-n+3){border-bottom:none}
+.inputs-grid.global-grid .input-cell:nth-last-child(-n+3){border-bottom:none}
+.input-lbl{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--grey);padding:12px 16px 0;display:block}
+.txt-input{width:100%;background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:14.5px;color:var(--white);padding:6px 16px 14px;letter-spacing:.1px}
+.txt-input::placeholder{color:#3a3a3a}
+.txt-input.gpre{color:var(--c0)}
+
+/* ── OUTPUT ── */
+.out-lbl{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--grey);margin-bottom:8px}
+.out-wrap{border:var(--border);margin-bottom:1.25rem}
+.out-box{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:12px;color:var(--grey);padding:16px 18px;line-height:1.9;white-space:pre-wrap;word-break:break-word;min-height:100px;border-bottom:var(--border)}
+.copy-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.copy-hint{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:.8px;text-transform:uppercase}
+.copy-btn{background:transparent;border:var(--border);cursor:pointer;padding:10px 20px;display:flex;align-items:center;gap:10px;transition:all .2s;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.copy-btn:hover{opacity:.75}
+.copy-btn i{font-size:16px}
+.copy-btn.ok{opacity:.5}
+.copy-btn.cc0{color:var(--c0);border-color:var(--c0)}
+.copy-btn.cc1{color:var(--c1);border-color:var(--c1)}
+.copy-btn.cc2{color:var(--c2);border-color:var(--c2)}
+.copy-btn.cc3{color:var(--c3);border-color:var(--c3)}
+.copy-btn.cc4{color:var(--c4);border-color:var(--c4)}
+
+/* ── SEARCH RESULTS ── */
+.sr-wrap{display:none}
+.sr-wrap.on{display:block}
+.sr-count{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:11px;color:var(--grey);letter-spacing:1px;text-transform:uppercase;padding:14px 2.5rem;border-bottom:var(--border)}
+.no-res{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:14px;color:var(--grey);padding:4rem 2.5rem}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hdr{grid-template-columns:1fr}
+  .hdr-right{display:none}
+  .title{font-size:3.2rem;letter-spacing:-2px}
+  .hdr-left{padding:2rem 1.5rem 1.5rem}
+  .global-box{padding:1.5rem}
+  .global-top{flex-direction:column;align-items:flex-start;gap:12px}
+  .inputs-grid.global-grid{grid-template-columns:1fr}
+  .inputs-grid.global-grid .input-cell{border-right:none!important;border-bottom:var(--border)!important}
+  .inputs-grid.global-grid .input-cell:last-child{border-bottom:none!important}
+  .nav{flex-wrap:wrap}
+  .tab-btn{flex:0 0 33.333%;border-bottom:var(--border)}
+  .tab-btn:nth-child(3){border-right:none}
+  .tab-btn:nth-child(4){border-right:var(--border)}
+  .tab-btn:last-child{border-right:none}
+  .card{grid-template-columns:1fr}
+  .card-aside{display:none}
+  .card-body{padding:1.5rem}
+  .inputs-grid,.inputs-grid.triple{grid-template-columns:1fr}
+  .input-cell{border-right:none!important}
+  .inputs-grid .input-cell:nth-last-child(-n+2){border-bottom:var(--border)!important}
+  .inputs-grid .input-cell:last-child{border-bottom:none!important}
+  .search-lbl{padding:0 1rem}
+  .search-input{padding:13px 1rem;font-size:13px}
+  .sr-count{padding:14px 1.5rem}
+  .no-res{padding:3rem 1.5rem}
+  .copy-bar{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .copy-btn{width:100%;justify-content:center}
+}
+
+@media(max-width:480px){
+  .title{font-size:2.4rem;letter-spacing:-1.5px}
+  .subtitle{font-size:12px}
+  .hdr-left{padding:1.5rem 1rem 1.25rem}
+  .hdr-left-bottom{flex-direction:column;align-items:flex-start;gap:8px}
+  .global-box{padding:1.25rem 1rem}
+  .global-lbl{font-size:9.5px}
+  .ai-toggles{flex-wrap:wrap;gap:4px}
+  .ai-toggle{font-size:10px}
+  .card-body{padding:1.25rem 1rem}
+  .card-title{font-size:1.3rem}
+  .card-desc{font-size:11.5px}
+  .nav{flex-wrap:wrap}
+  .tab-btn{flex:0 0 50%;padding:12px 14px;font-size:10px}
+  .tab-name{font-size:10px}
+  .out-box{font-size:11px;padding:14px}
+  .input-lbl{font-size:9.5px;padding:10px 12px 0}
+  .txt-input{font-size:13px;padding:4px 12px 12px}
+  .out-lbl{font-size:9.5px}
+  .copy-hint{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-left-top">
+      <div class="title">The Claude<br>Humanizer</div>
+      <div class="subtitle">Transform generic AI text into high-converting,<br>human-sounding copy across 5 categories. Engineered with XML structural logic.</div>
+    </div>
+    <div class="hdr-left-bottom">
+      <a class="builder-link" href="https://chris030.gumroad.com/?_gl=1*1o8ehx0*_ga*NzIyOTYxNjY4LjE3Nzc5NjQ2NDU.*_ga_6LJN6D94N6*czE3Nzk4NjUwMzckbzE4JGcxJHQxNzc5ODY1MDM4JGo1OSRsMCRoMA.." target="_blank" rel="noopener">Built by The Digital Shortcut ↗</a>
+      <a class="builder-link" href="https://substack.com/@thedigitalshortcut" target="_blank" rel="noopener">Join on Substack ↗</a>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="meta-row"><span class="meta-tag">Total Prompts</span><span class="meta-val">25</span></div>
+    <div class="meta-row"><span class="meta-tag">Categories</span><span class="meta-val">05</span></div>
+    <div class="meta-row"><span class="meta-tag">Format</span><span class="meta-val">XML Structured</span></div>
+    <div class="meta-row"><span class="meta-tag">Version</span><span class="meta-val">1.0</span></div>
+  </div>
+</header>
+
+<!-- ── GLOBAL CONTEXT ── -->
+<div class="global-box">
+  <div class="global-top">
+    <span class="global-lbl">00 — Global Context (Enter Once, Powers All Engines)</span>
+    <div class="ai-toggles" role="group" aria-label="Select AI tool">
+      <button class="ai-toggle active-claude" data-tool="claude" onclick="setTool('claude')">[✕] CLAUDE</button>
+      <button class="ai-toggle" data-tool="chatgpt" onclick="setTool('chatgpt')">[ ] CHATGPT</button>
+      <button class="ai-toggle" data-tool="gemini" onclick="setTool('gemini')">[ ] GEMINI</button>
+    </div>
+  </div>
+  <div class="inputs-grid global-grid">
+    <div class="input-cell">
+      <span class="input-lbl">Product / Service</span>
+      <input class="txt-input" id="g_product" type="text" placeholder="— e.g. SaaS tool, consulting service, info product" oninput="syncG()">
+    </div>
+    <div class="input-cell">
+      <span class="input-lbl">Market Niche / Industry</span>
+      <input class="txt-input" id="g_niche" type="text" placeholder="— e.g. B2B SaaS, e-commerce, fintech" oninput="syncG()">
+    </div>
+    <div class="input-cell" style="border-right:none">
+      <span class="input-lbl">Target Audience</span>
+      <input class="txt-input" id="g_audience" type="text" placeholder="— e.g. founders, marketing managers, freelancers" oninput="syncG()">
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB NAV ── -->
+<nav class="nav" role="tablist">
+  <button class="tab-btn active c0" onclick="switchTab(0)"><span class="tab-num">01 —</span><span class="tab-name">Copywriting</span></button>
+  <button class="tab-btn c1" onclick="switchTab(1)"><span class="tab-num">02 —</span><span class="tab-name">Brand</span></button>
+  <button class="tab-btn c2" onclick="switchTab(2)"><span class="tab-num">03 —</span><span class="tab-name">Outreach</span></button>
+  <button class="tab-btn c3" onclick="switchTab(3)"><span class="tab-num">04 —</span><span class="tab-name">Products</span></button>
+  <button class="tab-btn c4" onclick="switchTab(4)"><span class="tab-num">05 —</span><span class="tab-name">Workflow</span></button>
+</nav>
+
+<!-- ── SEARCH ── -->
+<div class="search-row">
+  <span class="search-lbl">Search</span>
+  <input class="search-input" type="text" id="srch" placeholder="Filter all 25 prompts..." oninput="doSearch()" aria-label="Search prompts">
+</div>
+
+<div class="sr-wrap" id="srw"><div class="sr-count" id="src"></div><div id="srk"></div></div>
+<div id="tw">
+  <div class="tab-panel active" id="tp0"></div>
+  <div class="tab-panel" id="tp1"></div>
+  <div class="tab-panel" id="tp2"></div>
+  <div class="tab-panel" id="tp3"></div>
+  <div class="tab-panel" id="tp4"></div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────
+const TABS=[
+  {name:"Copywriting",color:"c0",cards:[
+    {
+      title:"The Persona-Driven Blog Post",
+      desc:"Creates an authentic blog post with a real voice – conversational style with a story hook, no generic AI filler.",
+      inputs:[
+        {id:"topic",   label:"Topic",           ph:"— e.g. how to build a content flywheel", global:null},
+        {id:"audience",label:"Target Audience", ph:"— e.g. early-stage SaaS founders",       global:"audience"}
+      ],
+      tpl:(v,g)=>`Act as an expert copywriter with a conversational, human tone.
+
+Write a blog post about ${v.topic||"[Topic]"} for ${v.audience||g.audience||"[Target Audience]"}.
+Use short sentences. Tell a brief story to start. No introductory fluff.
+
+Clichés to avoid: Do not use words like leverage, delve, elevate, or testament.`
+    },
+    {
+      title:"The High-Conversion Landing Page Headline",
+      desc:"Generates a razor-sharp headline and subheadline – extreme clarity over cleverness, max 8 words.",
+      inputs:[
+        {id:"product",label:"Product Name", ph:"— e.g. your SaaS tool, course, service", global:"product"},
+        {id:"benefit",label:"Main Benefit", ph:"— e.g. cut reporting time by 80%",        global:null}
+      ],
+      tpl:(v,g)=>`Act as a premium conversion copywriter.
+
+Create a headline and subheadline for ${v.product||g.product||"[Product Name]"} focusing on ${v.benefit||"[Main Benefit]"}.
+Headline: max 8 words. Subheadline: max 2 sentences. Focus on extreme clarity over cleverness.`
+    },
+    {
+      title:"The Story-Driven Newsletter Intro",
+      desc:"Writes a newsletter opener that starts mid-action, connecting a personal experience to a transferable lesson.",
+      inputs:[
+        {id:"exp",   label:"Recent Experience", ph:"— e.g. a client call that went wrong",  global:null},
+        {id:"lesson",label:"Core Lesson",       ph:"— e.g. always validate before building", global:null}
+      ],
+      tpl:(v,g)=>`Act as an engaging newsletter editor.
+
+Write an email introduction using this experience: ${v.exp||"[Recent Experience]"}. Connect it to this lesson: ${v.lesson||"[Core Lesson]"}.
+Start mid-action. Keep paragraphs under 3 sentences.`
+    },
+    {
+      title:"The Clean Feature-To-Benefit Bullet Points",
+      desc:"Turns technical product features into emotional benefit bullets addressing real frustrations and driving purchase intent.",
+      inputs:[
+        {id:"feature",    label:"Product Feature",  ph:"— e.g. automated weekly reports",      global:null},
+        {id:"frustration",label:"User Frustration", ph:"— e.g. spending hours on manual data",  global:null}
+      ],
+      tpl:(v,g)=>`Act as a direct-response copywriter.
+
+Turn this feature: ${v.feature||"[Product Feature]"} into an emotional benefit that solves this frustration: ${v.frustration||"[User Frustration]"}.
+Write 3 distinct bullet points. Use active verbs.`
+    },
+    {
+      title:"The Frictionless Call-To-Action",
+      desc:"Crafts a short, pressure-free CTA section – zero sales jargon, naturally guiding users to the desired action.",
+      inputs:[
+        {id:"offer", label:"Offer",          ph:"— e.g. free 14-day trial",          global:"product"},
+        {id:"action",label:"Desired Action", ph:"— e.g. sign up without credit card", global:null}
+      ],
+      tpl:(v,g)=>`Act as a conversion optimization specialist.
+
+Write a call-to-action section for ${v.offer||g.product||"[Offer]"} prompting the user to ${v.action||"[Desired Action]"}.
+Keep it ultra-short. Remove any pushy sales jargon.`
+    }
+  ]},
+  {name:"Brand",color:"c1",cards:[
+    {
+      title:"The Ideal Customer Avatar",
+      desc:"Defines a precise customer profile with deep psychographics – daily frustrations and secret desires for laser-targeted messaging.",
+      inputs:[
+        {id:"product",label:"Product / Service", ph:"— e.g. productivity app, coaching",  global:"product"},
+        {id:"niche",  label:"Market Niche",      ph:"— e.g. solo consultants, DTC brands", global:"niche"}
+      ],
+      tpl:(v,g)=>`Act as a strategic brand consultant.
+
+Define the primary ideal customer avatar for ${v.product||g.product||"[Product/Service]"} operating in ${v.niche||g.niche||"[Market Niche]"}.
+Identify their biggest daily frustration and their secret desire. Use bullet points.`
+    },
+    {
+      title:"The Unique Value Proposition",
+      desc:"Develops 3 sharply differentiated positioning angles that explicitly exploit competitor weaknesses.",
+      inputs:[
+        {id:"category",label:"Your Category",       ph:"— e.g. email marketing tools",      global:"niche"},
+        {id:"weakness",label:"Competitor Weakness", ph:"— e.g. too complex, no onboarding", global:null}
+      ],
+      tpl:(v,g)=>`Act as a positioning strategist.
+
+Develop a UVP for a business in ${v.category||g.niche||"[Your Category]"} that explicitly wins against ${v.weakness||"[Competitor Weakness]"}.
+Provide 3 alternative angles. Keep them punchy and distinct.`
+    },
+    {
+      title:"The Tone of Voice Blueprint",
+      desc:"Builds a complete brand style guide with concrete do/don't examples – immediately usable for any writer or ghostwriter.",
+      inputs:[
+        {id:"adjectives",label:"3 Brand Adjectives", ph:"— e.g. bold, concise, irreverent",  global:null},
+        {id:"industry",  label:"Industry Style",     ph:"— e.g. B2B SaaS, luxury fashion",   global:"niche"}
+      ],
+      tpl:(v,g)=>`Act as a brand identity designer.
+
+Create a style guide based on these adjectives: ${v.adjectives||"[3 Brand Adjectives]"} tailored for the ${v.industry||g.niche||"[Industry Style]"} space.
+Provide 3 "Write like this" and 3 "Do not write like this" examples.`
+    },
+    {
+      title:"The Core Brand Narrative",
+      desc:"Writes a 3-paragraph brand story based on founder motivation – inspiring, grounded, free of generic startup speak.",
+      inputs:[
+        {id:"motivation",label:"Founder Motivation",    ph:"— e.g. frustrated by slow agency work",   global:null},
+        {id:"problem",   label:"The Big Problem Solved", ph:"— e.g. small teams losing to big budgets", global:null}
+      ],
+      tpl:(v,g)=>`Act as a corporate storyteller.
+
+Write a 3-paragraph brand bio based on ${v.motivation||"[Founder Motivation]"} and how it solves ${v.problem||"[The Big Problem Solved]"}.
+Make it inspiring but grounded. Avoid generic startup corporate speech.`
+    },
+    {
+      title:"The Niche Creator Matrix",
+      desc:"Breaks down a broad skillset into 3 hyper-specific, profitable sub-niches – ideal for sharpening your own positioning.",
+      inputs:[
+        {id:"skillset",label:"Broad Skillset",    ph:"— e.g. content marketing",           global:null},
+        {id:"industry",label:"Specific Industry", ph:"— e.g. fintech, health & wellness",   global:"niche"}
+      ],
+      tpl:(v,g)=>`Act as a business architect.
+
+Take this skillset: ${v.skillset||"[Broad Skillset]"} and carve out 3 hyper-specific sub-niches within ${v.industry||g.niche||"[Specific Industry]"}.
+For each sub-niche, state why it is profitable and underserved.`
+    }
+  ]},
+  {name:"Outreach",color:"c2",cards:[
+    {
+      title:"The Permission-First Cold Email",
+      desc:"Writes a cold email that asks for permission before pitching – builds trust and opens the door for the actual offer.",
+      inputs:[
+        {id:"name", label:"Prospect Name",    ph:"— e.g. Sarah Kline",                    global:null},
+        {id:"asset",label:"High-Value Asset", ph:"— e.g. audit, template, case study PDF", global:null}
+      ],
+      tpl:(v,g)=>`Act as a respectful business development executive.
+
+Write a cold outreach email to ${v.name||"[Prospect Name]"} asking permission to share a ${v.asset||"[High-Value Asset]"}.
+Max 4 sentences. Do not pitch your service yet. Just offer the asset. Zero fluff.`
+    },
+    {
+      title:"The Contextual Partnership Request",
+      desc:"Crafts a collaboration request proving you researched the prospect's work – peer-to-peer tone, no cold pitch feel.",
+      inputs:[
+        {id:"project",label:"Prospect's Recent Project", ph:"— e.g. their new online course launch",  global:null},
+        {id:"synergy",label:"Synergy Idea",              ph:"— e.g. co-host a webinar on topic X",    global:null}
+      ],
+      tpl:(v,g)=>`Act as a strategic partnership manager.
+
+Reach out to a professional regarding ${v.project||"[Prospect's Recent Project]"} and suggest a collaboration on ${v.synergy||"[Synergy Idea]"}.
+Prove you actually researched their project in the first sentence. Tone: peer-to-peer.`
+    },
+    {
+      title:"The Value-First Inefficiency Fix",
+      desc:"Drafts a message naming a concrete problem and immediately delivering a free solution – positions you as a helpful expert.",
+      inputs:[
+        {id:"problem", label:"Observed Problem",         ph:"— e.g. their checkout page has 3 extra steps", global:null},
+        {id:"solution",label:"Free Actionable Solution", ph:"— e.g. here is a one-step fix using X",         global:null}
+      ],
+      tpl:(v,g)=>`Act as a helpful technical consultant.
+
+Draft a message pointing out ${v.problem||"[Observed Problem]"} and explain this ${v.solution||"[Free Actionable Solution]"}.
+Do not be condescending. Position yourself as a supportive expert giving a free tip.`
+    },
+    {
+      title:"The Low-Friction Follow-Up",
+      desc:"A follow-up under 50 words that brings new value instead of just checking in – relevant, not pushy.",
+      inputs:[
+        {id:"topic",   label:"Previous Topic",       ph:"— e.g. their Q4 content strategy",    global:null},
+        {id:"resource",label:"New Resource Angle",   ph:"— e.g. a relevant report just published", global:null}
+      ],
+      tpl:(v,g)=>`Act as a polite account manager.
+
+Follow up on a previous conversation about ${v.topic||"[Previous Topic]"} by introducing this fresh resource: ${v.resource||"[New Resource Angle]"}.
+Do not say "just checking in". Keep the entire email under 50 words.`
+    },
+    {
+      title:"The Podcast / Interview Pitch",
+      desc:"Pitches a guest slot with a specific angle that directly serves the show's audience – brief and compelling.",
+      inputs:[
+        {id:"show", label:"Show Name",         ph:"— e.g. The Marketing Millennials",       global:null},
+        {id:"angle",label:"Unique Topic Angle", ph:"— e.g. why most funnels fail at step 2", global:null}
+      ],
+      tpl:(v,g)=>`Act as a talent PR specialist.
+
+Pitch a guest slot for ${v.show||"[Show Name]"} focusing on this specific angle: ${v.angle||"[Unique Topic Angle]"}.
+Explain exactly why this topic benefits their current listeners. Keep it brief.`
+    }
+  ]},
+  {name:"Products",color:"c3",cards:[
+    {
+      title:"The Info-Product Outline Creator",
+      desc:"Creates a 4-module skeleton for digital products focused entirely on actionable steps – no grey theory, only concrete progress.",
+      inputs:[
+        {id:"topic",label:"Product Topic",       ph:"— e.g. LinkedIn content systems",          global:null},
+        {id:"goal", label:"Target Student Goal", ph:"— e.g. land 2 new clients per month",      global:null}
+      ],
+      tpl:(v,g)=>`Act as an expert instructional designer.
+
+Create a 4-part module skeleton for a digital product about ${v.topic||"[Product Topic]"} that achieves ${v.goal||"[Target Student Goal]"}.
+Focus on actionable steps per module. Eliminate all purely theoretical lessons.`
+    },
+    {
+      title:"The High-Converting Lead Magnet Idea",
+      desc:"Generates 3 lead magnet concepts solving a small problem instantly and naturally upselling to the paid product.",
+      inputs:[
+        {id:"product",     label:"Core Paid Product",       ph:"— e.g. a 6-week coaching program",   global:"product"},
+        {id:"smallproblem",label:"Immediate Small Problem", ph:"— e.g. not knowing what to post",    global:null}
+      ],
+      tpl:(v,g)=>`Act as a growth marketer.
+
+Brainstorm 3 lead magnet concepts that solve ${v.smallproblem||"[Immediate Small Problem]"} and naturally upsell to ${v.product||g.product||"[Core Paid Product]"}.
+Ensure the lead magnet can be consumed in under 10 minutes.`
+    },
+    {
+      title:"The Launch Email Sequence Architect",
+      desc:"Structures a 3-email launch sequence with a defined psychological trigger per email – awareness to deadline urgency.",
+      inputs:[
+        {id:"pname",   label:"Product Name",       ph:"— e.g. The LinkedIn Shortcut",    global:"product"},
+        {id:"deadline",label:"Pre-Order Deadline", ph:"— e.g. Friday 23:59 CET",         global:null}
+      ],
+      tpl:(v,g)=>`Act as a direct-response email launch strategist.
+
+Structure a 3-part email sequence for ${v.pname||g.product||"[Product Name]"} building urgency towards the ${v.deadline||"[Pre-Order Deadline]"}.
+Outline the core psychological trigger for Email 1, Email 2, and Email 3.`
+    },
+    {
+      title:"The Gumroad Product Description Template",
+      desc:"Writes a minimalist Gumroad product page with bold headers, short paragraphs, and clear bullet points that convert immediately.",
+      inputs:[
+        {id:"content",  label:"Product Content",        ph:"— e.g. 25 prompt templates + video walkthroughs", global:null},
+        {id:"transform",label:"Transformation Promised", ph:"— e.g. 10× faster content output",               global:null}
+      ],
+      tpl:(v,g)=>`Act as an e-commerce conversion copywriter.
+
+Write a minimalist Gumroad landing page description for a product containing ${v.content||"[Product Content]"} that delivers ${v.transform||"[Transformation Promised]"}.
+Use bold headers, short paragraphs, and clear bullet points for features.`
+    },
+    {
+      title:"The Beta-Tester Invite Script",
+      desc:"Crafts a beta tester invitation that feels exclusive and limited – sparks curiosity and lowers the barrier to participation.",
+      inputs:[
+        {id:"prototype",label:"Product Prototype",    ph:"— e.g. v0.1 of my prompt dashboard",   global:"product"},
+        {id:"tester",   label:"Ideal Tester Profile", ph:"— e.g. freelance marketers using AI",   global:"audience"}
+      ],
+      tpl:(v,g)=>`Act as a community manager.
+
+Write an invitation message asking people matching the profile ${v.tester||g.audience||"[Ideal Tester Profile]"} to test ${v.prototype||g.product||"[Product Prototype]"} for free in exchange for feedback.
+Make it feel exclusive and limited to a tiny group.`
+    }
+  ]},
+  {name:"Workflow",color:"c4",cards:[
+    {
+      title:"The Automation Logic Builder",
+      desc:"Designs an IF/THEN logic flow connecting manual triggers to automated outcomes – with Make or Zapier suggestions.",
+      inputs:[
+        {id:"trigger",label:"Manual Trigger",           ph:"— e.g. new form submission",             global:null},
+        {id:"outcome",label:"Desired Automated Outcome",ph:"— e.g. auto-send PDF + add to CRM",      global:null}
+      ],
+      tpl:(v,g)=>`Act as a systems automation architect.
+
+Design a step-by-step logic workflow that connects ${v.trigger||"[Manual Trigger]"} to ${v.outcome||"[Desired Automated Outcome]"}.
+Format the output as a clear IF/THEN sequence. Suggest tools like Make or Zapier.`
+    },
+    {
+      title:"The Notion Database Architect",
+      desc:"Designs the optimal Notion database structure with recommended properties and view filters – tailored to any project type.",
+      inputs:[
+        {id:"ptype",label:"Project Type",          ph:"— e.g. content calendar, client CRM",    global:null},
+        {id:"data", label:"Key Data Points to Track",ph:"— e.g. publish date, status, revenue",  global:null}
+      ],
+      tpl:(v,g)=>`Act as a workspace productivity specialist.
+
+Design the optimal database structure for managing a ${v.ptype||"[Project Type]"} tracking ${v.data||"[Key Data Points to Track]"}.
+List the recommended properties (e.g., Select, Date, Relation) and view filters.`
+    },
+    {
+      title:"The Weekly Review Framework",
+      desc:"Creates a 5-step review system that aligns daily actions with business goals and brutally eliminates distractions.",
+      inputs:[
+        {id:"goals",label:"Business Goals",          ph:"— e.g. grow MRR to €10k, ship 2 products", global:null},
+        {id:"traps",label:"Current Traps / Distractions",ph:"— e.g. too many meetings, scope creep",  global:null}
+      ],
+      tpl:(v,g)=>`Act as an executive performance coach.
+
+Create a 5-step weekly review prompt system that aligns daily actions with ${v.goals||"[Business Goals]"} and cuts out ${v.traps||"[Current Traps/Distractions]"}.
+Keep the reflection questions brutal, objective, and fast to answer.`
+    },
+    {
+      title:"The SOP Skeleton Builder",
+      desc:"Writes a clean, hierarchically structured SOP template for recurring tasks – with checkboxes for quality verification.",
+      inputs:[
+        {id:"task",    label:"Repetitive Task", ph:"— e.g. weekly newsletter production",     global:null},
+        {id:"software",label:"Software Used",   ph:"— e.g. Notion, Figma, Google Docs",       global:null}
+      ],
+      tpl:(v,g)=>`Act as an operations manager.
+
+Write a clean, step-by-step SOP template for executing ${v.task||"[Repetitive Task]"} using ${v.software||"[Software Used]"}.
+Use a clear hierarchy. Include checkboxes for verification steps.`
+    },
+    {
+      title:"The Project Deconstruction Engine",
+      desc:"Breaks a massive goal into 4 manageable micro-milestones with a clear timeframe – maximum focus on immediate momentum.",
+      inputs:[
+        {id:"goal",label:"Massive Goal", ph:"— e.g. launch a digital product from scratch", global:null},
+        {id:"time",label:"Timeframe",    ph:"— e.g. 30 days, 8 weeks",                      global:null}
+      ],
+      tpl:(v,g)=>`Act as an agile project manager.
+
+Deconstruct this large goal: ${v.goal||"[Massive Goal]"} into 4 manageable micro-milestones to be completed over ${v.time||"[Timeframe]"}.
+Focus entirely on immediate momentum and reduce complexity.`
+    }
+  ]}
+];
+
+// ── AI TOOL STATE ─────────────────────────────────────────────────
+let currentAITool='claude';
+
+function setTool(tool){
+  currentAITool=tool;
+  document.querySelectorAll('.ai-toggle').forEach(btn=>{
+    const t=btn.dataset.tool;
+    btn.className='ai-toggle'+(t===tool?' active-'+tool:'');
+    btn.textContent=(t===tool?'[✕] ':'[ ] ')+t.toUpperCase();
+  });
+  reRenderAll();
+}
+
+function wrapPrompt(raw){
+  const lines=raw.split('\n');
+  const firstLine=lines[0];
+  const rest=lines.slice(1).join('\n').trim();
+  if(currentAITool==='claude'){
+    return `<system_role>${firstLine}</system_role>\n\n${rest}`;
+  }else{
+    return `**System Role:** ${firstLine}\n\n${rest}`;
+  }
+}
+
+// ── GLOBALS ───────────────────────────────────────────────────────
+function getG(){return{product:document.getElementById('g_product').value.trim(),niche:document.getElementById('g_niche').value.trim(),audience:document.getElementById('g_audience').value.trim()}}
+
+function syncG(){
+  const g=getG();
+  document.querySelectorAll('[data-glink]').forEach(el=>{
+    if(el.dataset.userEdited) return;
+    const key=el.dataset.glink;
+    const val=g[key]||'';
+    el.value=val;
+    el.classList.toggle('gpre',!!val);
+  });
+  reRenderAll();
+}
+
+function reRenderAll(){
+  document.querySelectorAll('.out-box[data-ti][data-ci]').forEach(box=>{
+    const ti=+box.dataset.ti,ci=+box.dataset.ci,pfx=box.dataset.pfx;
+    const cid=`${pfx}${ti}_${ci}`;
+    const card=TABS[ti].cards[ci];
+    const v={};
+    card.inputs.forEach(inp=>{const el=document.getElementById(`${cid}_${inp.id}`);v[inp.id]=el?el.value.trim():'';});
+    box.textContent=wrapPrompt(card.tpl(v,getG()));
+  });
+}
+
+// ── BUILD CARD ────────────────────────────────────────────────────
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function buildCard(card,ti,ci,pfx){
+  const cid=`${pfx}${ti}_${ci}`;
+  const n=card.inputs.length;
+  const gc=n===1?'single':n===3?'triple':'';
+  let ig=`<div class="inputs-grid${gc?' '+gc:''}">`;
+  card.inputs.forEach((inp,idx)=>{
+    const noRight=(n===1)||(n===2&&idx===1)||(n===3&&idx===2);
+    ig+=`<div class="input-cell"${noRight?' style="border-right:none"':''}>
+      <span class="input-lbl">${inp.label}</span>
+      <input class="txt-input"
+        id="${cid}_${inp.id}"
+        ${inp.global?`data-glink="${inp.global}"`:''}
+        type="text"
+        placeholder="${inp.ph||'— enter '+inp.label.toLowerCase()}"
+        oninput="onInp(this,'${cid}',${ti},${ci})">
+    </div>`;
+  });
+  ig+=`</div>`;
+
+  const g=getG();
+  const initV={};
+  card.inputs.forEach(inp=>{initV[inp.id]=inp.global&&g[inp.global]?g[inp.global]:'';});
+  const initPrompt=wrapPrompt(card.tpl(initV,g));
+
+  const colorMap={c0:'cc0',c1:'cc1',c2:'cc2',c3:'cc3',c4:'cc4'};
+  const btnCC=colorMap[TABS[ti].color]||'cc0';
+
+  return `<div class="card">
+  <div class="card-aside"><span class="card-num-vert">${String(ci+1).padStart(2,'0')}</span></div>
+  <div class="card-body">
+    <div class="card-cat">${TABS[ti].name}</div>
+    <div class="card-title">${card.title}</div>
+    <div class="card-desc">${card.desc}</div>
+    ${ig}
+    <div class="out-lbl">Generated Prompt</div>
+    <div class="out-wrap">
+      <div class="out-box" id="${cid}_out" data-ti="${ti}" data-ci="${ci}" data-pfx="${pfx}">${esc(initPrompt)}</div>
+      <div class="copy-bar">
+        <span class="copy-hint">Click to copy the full prompt →</span>
+        <button class="copy-btn ${btnCC}" id="${cid}_btn" onclick="cp('${cid}')" aria-label="Copy prompt">
+          <i class="ti ti-copy" aria-hidden="true"></i>
+          <span id="${cid}_lbl">Copy Prompt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function onInp(el,cid,ti,ci){
+  if(el.value.trim()){el.dataset.userEdited='1';el.classList.remove('gpre');}
+  else{delete el.dataset.userEdited;const g=getG();if(el.dataset.glink&&g[el.dataset.glink]){el.value=g[el.dataset.glink];el.classList.add('gpre');}}
+  const pfx=el.closest('.card-body').querySelector('.out-box').dataset.pfx;
+  updOut(cid,ti,ci,pfx);
+}
+
+function updOut(cid,ti,ci){
+  const card=TABS[ti].cards[ci];
+  const v={};
+  card.inputs.forEach(inp=>{const el=document.getElementById(`${cid}_${inp.id}`);v[inp.id]=el?el.value.trim():'';});
+  document.getElementById(`${cid}_out`).textContent=wrapPrompt(card.tpl(v,getG()));
+}
+
+function cp(cid){
+  const text=document.getElementById(`${cid}_out`).textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById(`${cid}_btn`);
+    const lbl=document.getElementById(`${cid}_lbl`);
+    btn.classList.add('ok');
+    btn.querySelector('i').className='ti ti-check';
+    lbl.textContent='Copied!';
+    setTimeout(()=>{btn.classList.remove('ok');btn.querySelector('i').className='ti ti-copy';lbl.textContent='Copy Prompt';},2000);
+  });
+}
+
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+function doSearch(){
+  const q=document.getElementById('srch').value.trim().toLowerCase();
+  const srw=document.getElementById('srw'),tw=document.getElementById('tw'),srk=document.getElementById('srk'),src=document.getElementById('src');
+  if(!q){srw.classList.remove('on');tw.style.display='';return;}
+  tw.style.display='none';srw.classList.add('on');
+  let html='',count=0;
+  TABS.forEach((tab,ti)=>{
+    tab.cards.forEach((card,ci)=>{
+      if((card.title+' '+card.desc+' '+tab.name+' '+card.inputs.map(i=>i.label).join(' ')).toLowerCase().includes(q)){
+        html+=buildCard(card,ti,ci,'s_'+count+'_');count++;
+      }
+    });
+  });
+  src.textContent=`${count} Result${count!==1?'s':''} — "${q.toUpperCase()}"`;
+  srk.innerHTML=count?html:`<div class="no-res">No prompts found for "${q}"</div>`;
+  setTimeout(syncG,50);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+TABS.forEach((tab,ti)=>{
+  document.getElementById(`tp${ti}`).innerHTML=tab.cards.map((c,ci)=>buildCard(c,ti,ci,'m_')).join('');
+});
+document.querySelectorAll('[data-glink]').forEach(el=>{
+  el.addEventListener('input',function(){
+    if(this.value.trim()){this.dataset.userEdited='1';this.classList.remove('gpre');}
+    else{delete this.dataset.userEdited;}
+  });
+});
+</script>
+</body>
+</html>
